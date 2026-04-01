@@ -74,3 +74,60 @@ When you're finished, just type:
 ```
 
 That's the basic workflow! This should be enough to get you started with creating databases, adding data, and querying it from your terminal.
+
+### 5. Passing in Data
+
+If you have a .sql file that has valid SQL in it to say create a table.
+
+```sqlite
+CREATE TABLE classes (
+    class TEXT,
+    description TEXT,
+    rowid INTEGER PRIMARY KEY AUTOINCREMENT
+);
+
+-- Create the index for quick lookups by class
+CREATE INDEX class_idx1 ON classes (class);
+```
+
+You can pass this script to you database like this.
+
+```bash
+sqlite3 /home/simon/Source/WORK/Open-AI/htons_dev_simonw.sqlite < /home/simon/Source/WORK/Open-AI/UnloadData/create_classes.sql
+```
+
+It's also possible to load data from a file.  The following example has a header at line one.
+
+```csv
+class,description,rowid
+B,"Boiler/Pressure Plant                               ",1
+P,"Power Press Plant                                   ",2
+L,"Lifting & Handling Plant                            ",3
+E,"Electrical & Mechanical Plant                       ",4
+W,"Wiring Installations                                ",5
+Q,"Quarries/Electrical Plant                           ",6
+D,"Local Exhaust Ventil'n Plant                        ",7
+H,"Health & Safety Services                            ",8
+M,"Micellaneous Plant                                  ",9
+X,"Unallocated                                         ",10
+Z,"Special                                             ",11
+A,"Asbestos                                            ",12
+C,"Calibration Laboratory                              ",13
+```
+
+tail -n +2 strips the header line, then sqlite3 imports the remaining 13 rows in CSV mode
+
+```bash
+tail -n +2 /home/simon/Source/WORK/Open-AI/UnloadData/classes.csv | sqlite3 -cmd ".mode csv" /home/simon/Source/WORK/Open-AI/htons_dev_simonw.sqlite ".import /dev/stdin classes"
+```
+
+tail -n +2 outputs a file starting from line 2 onwards, effectively skipping the first line (the CSV header class,description,rowid).
+
+The -n flag specifies a line count. The key is the + prefix:
+
+•  tail -n 5 — last 5 lines of the file
+•  tail -n +2 — everything from line 2 to the end (i.e. skip line 1)
+
+Without the +, tail counts backwards from the end. With +, it counts forward from the beginning.
+
+This was needed because sqlite3 .import would try to insert the header row as data, which you don't want.
