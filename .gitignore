@@ -1,0 +1,10 @@
+Obsidian Vault/.obsidian/themes
+Obsidian Vault/.obsidian/appearance.json
+Obsidian Vault/.obsidian/workspace.json
+
+# Trash
+Obsidian Vault/.trash/
+
+# OS junk
+.DS_Store
+Thumbs.db
