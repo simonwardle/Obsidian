@@ -65,6 +65,14 @@ id  name   email
 2   Bob    bob@example.com
 ```
 
+.mode box is actually better it draws a nice table around the results.
+
+You can save your . commands in ~/.sqliterc and they become permanent see example below.
+```
+.headers on 
+.mode box 
+.nullvalue [NULL]
+```
 ### 4. Exit the Tool
 
 When you're finished, just type:
