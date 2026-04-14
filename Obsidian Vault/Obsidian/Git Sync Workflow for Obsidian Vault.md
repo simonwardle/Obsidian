@@ -1,4 +1,3 @@
-# Git Sync Workflow for Obsidian Vault
 
 ## Why Conflicts Happen
 
@@ -33,20 +32,6 @@ git push
 That's it. If you make this a habit, you'll rarely see conflicts.
 
 ---
-
-## Adding New Files (Like Today)
-
-You've just added two folders and an image. To commit them:
-
-```bash
-cd ~/Documents/Obsidian
-git add .
-git commit -m "Add MarkDown and Only Office folders, new image"
-git push
-```
-
----
-
 ## If You Get a Conflict
 
 This happens when both machines have made commits since the last sync.

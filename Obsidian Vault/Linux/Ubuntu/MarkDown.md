@@ -1,3 +1,5 @@
+
+## Usage
 From the terminal user mdview.
 
 ```
