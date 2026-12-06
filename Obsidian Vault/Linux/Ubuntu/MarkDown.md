@@ -1,6 +1,6 @@
 
 ## Usage
-From the terminal user mdview.
+From the terminal use mdview.
 
 ```
 mdview SETUP.md

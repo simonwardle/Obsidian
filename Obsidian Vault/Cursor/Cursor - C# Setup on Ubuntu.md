@@ -5,30 +5,74 @@ Cursor is a VS Code fork with built-in AI features. Installing C# support on Lin
 some workarounds due to Microsoft licensing restrictions on their debugger and extension
 compatibility issues with Cursor's underlying VS Code version.
 
+
+
 ---
+## 1. Step-by-Step Installation Using .deb package
 
-## 1. Installing Cursor
+To keep up with updates smoothly on Ubuntu, **using the native `.deb` package / APT repository is the best method.**
 
-Download the `.deb` package from [cursor.com](https://www.cursor.com) and choose Linux.
+While Cursor originally distributed Linux builds primarily as standalone AppImages, using an AppImage requires manually downloading the new file every time a release comes out. The official `.deb` package, on the other hand, automatically registers the Cursor APT repository on your system. This allows Cursor to update alongside your standard system updates via `sudo apt update && sudo apt upgrade`.
 
-```bash
-sudo dpkg -i cursor_*.deb
-sudo apt-get install -f   # fix any missing dependencies
+### Step-by-Step Installation
+
+#### 1.1 Download and Install the `.deb` Package
+
+1. Head over to the [official Cursor download page](https://www.cursor.com/) and download the **.deb** file (instead of the AppImage).
+2. Open your terminal, navigate to your `Downloads` directory, and install it using `apt`:
+
+
+```Bash
+cd ~/Downloads
+sudo apt install ./cursor*.deb
 ```
 
-This creates a desktop entry automatically and allows running `cursor` from the terminal.
+_(Using `apt install ./...` rather than `dpkg -i` ensures any missing dependencies are automatically resolved)._
 
-> **Note:** The AppImage version requires `libfuse2` (`sudo apt install libfuse2`).
-> The `.deb` is the cleaner option on Ubuntu.
+#### 1.2 Verify Repository Configuration
+
+Installing via `.deb` sets up the official Cursor PPA/repository configuration under `/etc/apt/sources.list.d/`. You can confirm APT recognizes the repository by running:
+
+
+```Bash
+sudo apt update | grep cursor
+```
+
+You should see output pointing to `[https://downloads.cursor.com/aptrepo](https://downloads.cursor.com/aptrepo)`.
+
+#### 1.3 Updating Going Forward
+
+From now on, whenever a new version of Cursor is published, it will be pulled in naturally during routine system updates:
+
+```bash
+sudo apt update
+sudo apt upgrade
+```
+
+Alternatively, if you want to check for and upgrade **only** Cursor without updating the rest of your system packages, you can run:
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade cursor
+```
+
 
 ---
-
 ## 2. .NET SDK
 
-Install the .NET SDK via the official install script if not already present.
-It is placed at `~/.dotnet` by default.
+Install the .NET SDK using Microsoft's official install script. It installs to `~/.dotnet`
+by default.
 
-Ensure your `~/.bashrc` or `~/.profile` contains:
+Documentation: [dotnet-install script reference](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-install-script)
+
+```bash
+curl -sSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+chmod +x dotnet-install.sh
+./dotnet-install.sh --channel LTS
+rm dotnet-install.sh
+```
+
+Then add the following to your `~/.bashrc` or `~/.profile` so `dotnet` is on your PATH:
 
 ```bash
 if [ -d "$HOME/.dotnet" ]; then

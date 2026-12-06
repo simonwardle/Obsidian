@@ -41,7 +41,7 @@ Notes
     git add .
     git commit -m "Normalize index after adding .gitignore rules"
     git push origin $(git branch --show-current)
-    ```
+```
 
 
 ---

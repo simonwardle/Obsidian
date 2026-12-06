@@ -1,4 +1,4 @@
-
+  
 Here’s a quick rundown of how to use the `sqlite3` command-line tool.
 
 ### 1. Open or Create a Database
