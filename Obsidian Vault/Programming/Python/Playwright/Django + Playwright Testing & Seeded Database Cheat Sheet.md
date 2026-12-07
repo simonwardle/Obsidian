@@ -34,17 +34,18 @@ CatBreeder/
 
 Make sure your virtual environment is active (`source .venv/bin/activate`) in the project root:
 
-| Task | Command |
-| :--- | :--- |
-| **Run all tests (fast, headless)** | `pytest` |
-| **Run tests and watch the browser** | `pytest --headed --slowmo 500` |
-| **Run a single test file** | `pytest tests/test_cats.py` |
-| **Run a single test by name** | `pytest -k test_add_new_cat` |
-| **Debug step-by-step with Inspector** | `PWDEBUG=1 pytest -k test_add_new_cat` |
+| Task                                    | Command                                                                                     |
+| :-------------------------------------- | :------------------------------------------------------------------------------------------ |
+| **Run all tests (fast, headless)**      | `pytest`                                                                                    |
+| **Run tests and watch the browser**     | `pytest --headed --slowmo 500`                                                              |
+| **Run a single test file**              | `pytest tests/test_cats.py`                                                                 |
+| **Run a single test by name**           | `pytest -k test_add_new_cat`                                                                |
+| **Debug step-by-step with Inspector**   | `PWDEBUG=1 pytest -k test_add_new_cat`                                                      |
 | **Record clicks into Python test code** | `playwright codegen http://127.0.0.1:8000` *(with `runserver` running in another terminal)* |
-| **Refresh seed data from live DB** | `python manage.py dumpdata main auth.user --indent 2 > main/fixtures/cats_seed.json` |
-| **Run manual server with live DB** | `python manage.py runserver` |
-| **Run manual server with sandbox DB** | `DJANGO_SANDBOX=1 python manage.py runserver` |
+| **Refresh seed data from live DB**      | `python manage.py dumpdata main auth.user --indent 2 > main/fixtures/cats_seed.json`        |
+| **Run manual server with live DB**      | `python manage.py runserver`                                                                |
+| **Run manual server with sandbox DB**   | `DJANGO_SANDBOX=1 python manage.py runserver`                                               |
+| **Run a specific test and watch**       | `pytest -k test_add_cat --headed --slowmo 500`                                              |
 
 ### Resetting the Manual Sandbox Database
 When testing manually in the browser (`DJANGO_SANDBOX=1`) and needing a clean slate:
@@ -71,42 +72,45 @@ DJANGO_SANDBOX=1 python manage.py runserver
 import pytest
 from playwright.sync_api import Page, expect
 
-
+  
 @pytest.mark.django_db(transaction=True)
-def test_add_new_cat(live_server, logged_in_page: Page):
-    # 1. Start at Home and click "Cats" in the top nav bar
-    logged_in_page.goto(live_server.url)
-    logged_in_page.get_by_role("link", name="Cats").click()
+def test_add_cat(live_server, logged_in_page: Page):
+	# 1. Start at Home and click "Cats" in the top nav bar
+	logged_in_page.get_by_role("link", name="Cats", exact=True).click()
 
-    # 2. Expand the "+ Add New Cat" accordion header
-    logged_in_page.get_by_text("Add New Cat").click()
+	# 2. Expand the "+ Add New Cat" accordion header
+	logged_in_page.get_by_text("Add New Cat").click()
+  
+	# 3. Fill out text fields (use exact=True when one label is a substring of another)
+	logged_in_page.get_by_label("Name", exact=True).fill("Luna")
+	logged_in_page.get_by_label("Pedigree Name").fill("Silvermist Luna")
+	logged_in_page.get_by_label("SBT Number").fill("SBT 120126 001")
+	logged_in_page.get_by_label("Microchip Number").fill("981020000123456")
+	logged_in_page.get_by_label("Date of Birth").fill("2026-01-15")
 
-    # 3. Fill out text fields (use exact=True when one label is a substring of another)
-    logged_in_page.get_by_label("Name", exact=True).fill("Luna")
-    logged_in_page.get_by_label("Pedigree Name").fill("Silvermist Luna")
-    logged_in_page.get_by_label("SBT Number").fill("SBT 120126 001")
-    logged_in_page.get_by_label("Microchip Number").fill("981020000123456")
-    logged_in_page.get_by_label("Date of Birth").fill("2026-01-15")
+	# 4. Select dropdown options by their visible text
+	logged_in_page.get_by_label("Sex", exact=True).select_option(label="Female")
+	logged_in_page.get_by_label("Breed").select_option(label="British Shorthair")
+	logged_in_page.get_by_label("Colour").select_option(label="Blue")
+	logged_in_page.get_by_label("Pattern").select_option(label="None")
+	logged_in_page.get_by_label("Blood Group").select_option(label="A")
 
-    # 4. Select dropdown options by their visible text
-    logged_in_page.get_by_label("Sex").select_option(label="Female")
-    logged_in_page.get_by_label("Breed").select_option(label="British Shorthair")
-    logged_in_page.get_by_label("Colour").select_option(label="Blue")
-    logged_in_page.get_by_label("Pattern").select_option(label="Solid")
-    logged_in_page.get_by_label("Blood Group").select_option(label="A")
-    logged_in_page.get_by_label("Sire").select_option(label="Brando")
-    logged_in_page.get_by_label("Dam").select_option(label="Dolly")
-    logged_in_page.get_by_label("Status").select_option(label="Active")
+	# The Sire and Dam fields will not be populated when adding a new cat
+	# This data becomes available when the cat has it's ancestry added.
+	# logged_in_page.get_by_label("Sire").select_option(label="Brando")
+	# logged_in_page.get_by_label("Dam").select_option(label="Dolly")
 
-    logged_in_page.get_by_label("Notes").fill("Added via automated Playwright test.")
-
-    # 5. Submit the form
-    logged_in_page.get_by_role("button", name="Add Cat").click()
-
-    # 6. Confirm the new cat row appears in the grid
-    new_row = logged_in_page.get_by_role("row", name="Luna")
-    expect(new_row).to_be_visible()
-    expect(new_row).to_contain_text("British Shorthair")
+	logged_in_page.get_by_label("Status", exact=True).select_option(label="Active") 
+	logged_in_page.get_by_label("Notes").fill("Added via automated Playwright test.")
+  
+	# 5. Submit the form
+	logged_in_page.get_by_role("button", name="Add Cat").click()
+  
+	# 6. Confirm the new cat row appears in the grid
+	new_row = logged_in_page.get_by_role("row", name="Luna")
+	expect(new_row).to_be_visible()
+	expect(new_row).to_contain_text("British Shorthair")
+	expect(new_row).to_contain_text("Female")
 ```
 
 ### Quick Locator Cheat Sheet
@@ -198,9 +202,15 @@ from playwright.sync_api import Page  # noqa: E402
 
 load_dotenv()
 
+@pytest.fixture
+def seed_db(django_db_setup, django_db_blocker):
+    """Reload the fixture snapshot for every test.
 
-@pytest.fixture(scope="session")
-def django_db_setup(django_db_setup, django_db_blocker):
+    Playwright tests use @pytest.mark.django_db(transaction=True) so the live
+    server thread can see committed rows. That marker flushes the database
+    between tests, which would wipe a session-scoped loaddata after the first
+    test and break later ones (e.g. smoke after add_cat).
+    """
     with django_db_blocker.unblock():
         call_command("loaddata", "cats_seed.json")
 
